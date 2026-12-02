@@ -1,5 +1,13 @@
 import { useRef, useState } from "react";
-import { Camera, CheckCircle2, FileCheck2, AlertTriangle, X } from "lucide-react";
+import {
+  Camera,
+  CheckCircle2,
+  FileCheck2,
+  AlertTriangle,
+  X,
+  Loader2,
+  ScanLine,
+} from "lucide-react";
 import {
   captureVideoFrameBase64,
   generateSampleDummyIdBase64,
@@ -20,12 +28,11 @@ export default function DocumentScanner({ onScanDocument, onConfirmDocument, doc
     setError("");
     try {
       setCameraOpen(true);
-      // Wait next tick for videoRef mount
       await new Promise((r) => setTimeout(r, 50));
       streamRef.current = await startCameraStream(videoRef.current);
     } catch (err) {
       setCameraOpen(false);
-      setError(`Camera unavailable (${err.message}). Use "Scan Sample Dummy ID" below.`);
+      setError(`Camera unavailable (${err.message}). Use "Scan Sample Dummy ID" instead.`);
     }
   };
 
@@ -66,17 +73,18 @@ export default function DocumentScanner({ onScanDocument, onConfirmDocument, doc
       <div className="vs-scanner-head">
         <div>
           <h3>
-            <FileCheck2 size={16} /> Document Verification (Gemini Vision)
+            <FileCheck2 size={16} /> Document Scanning &amp; Verification
           </h3>
           <p className="vs-muted vs-small">
-            Prototype demo only: use a fictional/dummy ID card, never real sensitive Aadhaar data.
+            Use camera or fictional sample ID — details are extracted and cross-checked with your form.
           </p>
         </div>
+
         <div className="vs-scanner-btns">
           {!cameraOpen ? (
             <button type="button" className="vs-btn vs-btn-outline" onClick={handleOpenCamera}>
               <Camera size={15} />
-              Open Camera
+              <span>Open Camera</span>
             </button>
           ) : (
             <>
@@ -86,9 +94,15 @@ export default function DocumentScanner({ onScanDocument, onConfirmDocument, doc
                 onClick={handleCaptureCamera}
                 disabled={scanning}
               >
-                Capture &amp; Extract
+                <ScanLine size={15} />
+                <span>Capture &amp; Extract</span>
               </button>
-              <button type="button" className="vs-btn vs-btn-ghost" onClick={handleCloseCamera}>
+              <button
+                type="button"
+                className="vs-btn vs-btn-ghost"
+                onClick={handleCloseCamera}
+                aria-label="Close camera"
+              >
                 <X size={15} />
               </button>
             </>
@@ -99,12 +113,18 @@ export default function DocumentScanner({ onScanDocument, onConfirmDocument, doc
             onClick={handleScanDummyId}
             disabled={scanning}
           >
-            {scanning ? "Extracting..." : "Scan Sample Dummy ID"}
+            {scanning ? <Loader2 size={15} className="vs-spin" /> : <ScanLine size={15} />}
+            <span>{scanning ? "Extracting..." : "Scan Sample Dummy ID"}</span>
           </button>
         </div>
       </div>
 
-      {error && <div className="vs-alert vs-alert-warn">{error}</div>}
+      {error && (
+        <div className="vs-alert vs-alert-error" role="alert">
+          <AlertTriangle size={15} />
+          <span>{error}</span>
+        </div>
+      )}
 
       {cameraOpen && (
         <div className="vs-camera-wrap">
@@ -112,30 +132,52 @@ export default function DocumentScanner({ onScanDocument, onConfirmDocument, doc
         </div>
       )}
 
-      {previewSrc && scanResult && (
+      {scanning && (
+        <div className="vs-loading-inline">
+          <Loader2 size={16} className="vs-spin" />
+          <span>Extracting fields with Gemini Vision &amp; cross-checking form...</span>
+        </div>
+      )}
+
+      {previewSrc && scanResult && !scanning && (
         <div className="vs-scan-result">
           <img src={previewSrc} alt="Scanned sample document" className="vs-doc-thumb" />
           <div className="vs-scan-details">
             <div className="vs-scan-meta">
               <strong>{scanResult.extracted?.documentType || "Document"}</strong>
-              <span className="vs-badge">
+              <span className="vs-badge vs-badge-teal">
                 {scanResult.mode === "gemini-vision" ? "Gemini Vision" : "Demo OCR"} ·{" "}
                 {Math.round((scanResult.extracted?.confidence || 0.9) * 100)}% conf.
               </span>
             </div>
-            <p className="vs-small">
-              Extracted: <strong>{scanResult.extracted?.fullName || "—"}</strong> · Age{" "}
-              {scanResult.extracted?.age || "—"} · {scanResult.extracted?.village || "—"},{" "}
-              {scanResult.extracted?.district || "—"} ({scanResult.extracted?.documentNumber || "—"})
-            </p>
+
+            <div className="vs-scan-fields-grid">
+              <div>
+                <span>Name:</span> <strong>{scanResult.extracted?.fullName || "—"}</strong>
+              </div>
+              <div>
+                <span>Age:</span> <strong>{scanResult.extracted?.age || "—"}</strong>
+              </div>
+              <div>
+                <span>Village:</span> <strong>{scanResult.extracted?.village || "—"}</strong>
+              </div>
+              <div>
+                <span>District:</span> <strong>{scanResult.extracted?.district || "—"}</strong>
+              </div>
+              <div>
+                <span>ID No:</span> <strong>{scanResult.extracted?.documentNumber || "—"}</strong>
+              </div>
+            </div>
 
             {scanResult.crossCheck?.mismatches?.length > 0 && (
               <div className="vs-alert vs-alert-warn">
                 <AlertTriangle size={14} />
-                Mismatch found:{" "}
-                {scanResult.crossCheck.mismatches
-                  .map((m) => `${m.field}: form="${m.formValue}" vs doc="${m.documentValue}"`)
-                  .join("; ")}
+                <span>
+                  Mismatch:{" "}
+                  {scanResult.crossCheck.mismatches
+                    .map((m) => `${m.field}: form="${m.formValue}" vs doc="${m.documentValue}"`)
+                    .join("; ")}
+                </span>
               </div>
             )}
 
@@ -146,9 +188,11 @@ export default function DocumentScanner({ onScanDocument, onConfirmDocument, doc
                 onClick={() => onConfirmDocument(!documentVerified)}
               >
                 <CheckCircle2 size={15} />
-                {documentVerified
-                  ? "User Confirmed Document Details"
-                  : "Confirm Extracted Details Match"}
+                <span>
+                  {documentVerified
+                    ? "Verified & Confirmed by User"
+                    : "Confirm Extracted Details Match"}
+                </span>
               </button>
             </div>
           </div>
@@ -157,4 +201,3 @@ export default function DocumentScanner({ onScanDocument, onConfirmDocument, doc
     </div>
   );
 }
-

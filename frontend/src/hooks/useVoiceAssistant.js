@@ -49,12 +49,15 @@ export function useVoiceAssistant() {
   const [highlightedFields, setHighlightedFields] = useState({});
   const [metrics, setMetrics] = useState(null);
   const [searchResults, setSearchResults] = useState([]);
+  const [searchSource, setSearchSource] = useState("");
+  const [searchLoading, setSearchLoading] = useState(false);
   const [submittedApps, setSubmittedApps] = useState([]);
   const [errorMsg, setErrorMsg] = useState("");
 
   const wsRef = useRef(null);
   const audioRef = useRef(null);
   const prevFormRef = useRef(INITIAL_FORM);
+  const initializedRef = useRef(false);
 
   const flashUpdatedFields = useCallback((nextForm) => {
     const changed = {};
@@ -97,19 +100,23 @@ export function useVoiceAssistant() {
       setEngineMode(res.geminiConfigured ? "gemini-live" : "demo-simulator");
       setTranscript([]);
       setSearchResults([]);
+      setSearchSource("");
       return res.sessionId;
     },
     [language]
   );
 
   useEffect(() => {
-    initSession("Kannada").catch((err) => setErrorMsg(err.message));
-    refreshApplications();
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      initSession("Kannada").catch((err) => setErrorMsg(err.message));
+      refreshApplications();
+    }
     return () => {
       wsRef.current?.close();
       audioRef.current?.destroy();
     };
-  }, [initSession, refreshApplications]);
+  }, [refreshApplications]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const triggerBargeInFlash = useCallback(() => {
     setBargeInFlash(true);
@@ -203,6 +210,7 @@ export function useVoiceAssistant() {
           flashUpdatedFields(msg.formState);
         } else if (msg.type === "search_result") {
           setSearchResults(msg.results || []);
+          setSearchSource(msg.source || "");
         } else if (msg.type === "metrics_update" && msg.metrics) {
           setMetrics(msg.metrics);
         } else if (msg.type === "application_submitted") {
@@ -325,9 +333,15 @@ export function useVoiceAssistant() {
 
   const querySchemes = useCallback(
     async (query) => {
-      const res = await searchSchemeKnowledge({ query, sessionId });
-      setSearchResults(res.results || []);
-      return res;
+      setSearchLoading(true);
+      try {
+        const res = await searchSchemeKnowledge({ query, sessionId });
+        setSearchResults(res.results || []);
+        setSearchSource(res.source || "");
+        return res;
+      } finally {
+        setSearchLoading(false);
+      }
     },
     [sessionId]
   );
@@ -371,6 +385,8 @@ export function useVoiceAssistant() {
     highlightedFields,
     metrics,
     searchResults,
+    searchSource,
+    searchLoading,
     submittedApps,
     errorMsg,
     setErrorMsg,

@@ -1,32 +1,41 @@
 import { useMemo } from "react";
 
-const BAR_COUNT = 28;
+const BAR_COUNT = 32;
 
 export default function AudioWaveform({ active, aiSpeaking, audioLevel, bargeInFlash }) {
   const bars = useMemo(() => {
     return Array.from({ length: BAR_COUNT }, (_, idx) => {
       const centerDist = Math.abs(idx - BAR_COUNT / 2) / (BAR_COUNT / 2);
-      const envelope = 1 - centerDist * 0.65;
+      const envelope = 1 - centerDist * 0.6;
       const dynamic = active
-        ? Math.max(0.14, Math.min(1, audioLevel * envelope * (0.75 + ((idx * 17) % 10) / 14)))
+        ? Math.max(0.16, Math.min(1, audioLevel * envelope * (0.78 + ((idx * 17) % 10) / 13)))
         : aiSpeaking
-          ? 0.25 + 0.55 * envelope * Math.abs(Math.sin(idx * 0.8 + Date.now() / 180))
-          : 0.12;
+          ? 0.28 + 0.56 * envelope * Math.abs(Math.sin(idx * 0.72 + Date.now() / 160))
+          : 0.14 + 0.08 * envelope;
       return Math.round(dynamic * 100);
     });
   }, [active, aiSpeaking, audioLevel]);
 
+  const statusClass = bargeInFlash
+    ? "barge-in"
+    : aiSpeaking
+      ? "speaking"
+      : active
+        ? "listening"
+        : "idle";
+
   return (
-    <div className={`vs-waveform-box ${bargeInFlash ? "barge-in" : ""}`}>
+    <div className={`vs-waveform-box ${statusClass}`}>
       <div className="vs-waveform-meta">
         <span className="vs-wave-state">
+          <span className={`vs-wave-dot ${statusClass}`} />
           {bargeInFlash
-            ? "⚡ Barge-In Detected — AI Playback Stopped"
+            ? "Barge-In Detected — AI Playback Stopped"
             : aiSpeaking
-              ? "🔊 VaniSetu Speaking (Interrupt anytime)"
+              ? "VaniSetu Speaking — Speak anytime to interrupt"
               : active
-                ? "🎙️ Listening (16kHz PCM AudioWorklet)"
-                : "⏸️ Microphone Idle"}
+                ? "Listening Live — 16kHz PCM AudioWorklet"
+                : "Microphone Ready — Tap mic to start"}
         </span>
         <span className="vs-wave-rate">16kHz In · 24kHz Out</span>
       </div>
@@ -43,4 +52,3 @@ export default function AudioWaveform({ active, aiSpeaking, audioLevel, bargeInF
     </div>
   );
 }
-

@@ -1,32 +1,43 @@
 :root {
-  --bg: #f1f5f9;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --secondary: #0d9488;
+  --secondary-dark: #0f766e;
+  --accent: #06b6d4;
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --surface-alt: #f8fafc;
-  --border: #e2e8f0;
-  --text: #0f172a;
+  --surface-alt: #f1f5f9;
+  --text: #172554;
   --muted: #475569;
-  --primary: #0f766e;
-  --primary-hover: #115e59;
-  --primary-soft: #ccfbf1;
-  --accent: #0284c7;
+  --border: #e2e8f0;
   --amber: #d97706;
   --amber-soft: #fef3c7;
   --danger: #dc2626;
-  --success: #15803d;
-  --success-soft: #dcfce7;
-  --radius: 14px;
-  --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  --danger-soft: #fef2f2;
+  --success: #0d9488;
+  --success-soft: #ccfbf1;
+  --gradient: linear-gradient(135deg, #2563eb 0%, #0d9488 65%, #06b6d4 100%);
+  --gradient-soft: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(13, 148, 136, 0.08) 100%);
+  --radius: 16px;
+  --shadow: 0 8px 28px rgba(23, 37, 84, 0.06);
+  --shadow-hover: 0 12px 32px rgba(37, 99, 235, 0.12);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Inter", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, -apple-system,
+    sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -35,3 +46,8 @@ input {
   font-family: inherit;
 }
 
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
