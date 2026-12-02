@@ -1,0 +1,38 @@
+[
+  {
+    "id": "scheme-arogya-eligibility",
+    "title": "Arogya Karnataka / Ayushman Bharat Health Card Eligibility",
+    "category": "Eligibility",
+    "keywords": ["eligibility", "arogya", "health card", "bpl", "apl", "ration card", "family", "income", "ಅರ್ಹತೆ", "ಆರೋಗ್ಯ ಕಾರ್ಡ್", "पात्रता", "स्वास्थ्य कार्ड"],
+    "content": "Residents of Karnataka belonging to BPL (Below Poverty Line) or Antyodaya families receive free secondary and tertiary care coverage up to Rs. 5 lakh per family per year on a floater basis. APL (Above Poverty Line) families are eligible on a co-payment basis (30% government support up to Rs. 1.5 lakh per year). Unorganized workers, agricultural laborers, and rural households can enroll using their Ration Card or State/Demo ID."
+  },
+  {
+    "id": "scheme-required-documents",
+    "title": "Required Documents for Health Card Enrollment",
+    "category": "Documents",
+    "keywords": ["document", "documents", "required", "id", "ration card", "aadhaar", "abha", "ದಾಖಲೆ", "ದಾಖಲೆಗಳು", "ಪತ್ರ", "दस्तावेज़", "कागजात"],
+    "content": "Applicants need: (1) Proof of Identity (demo/government ID card showing full name and date of birth or age), (2) Ration Card or Residence/Village proof (Panchayat or local address document), and (3) Active 10-digit mobile number for OTP/status updates. During VaniSetu assisted camps, an operator or beneficiary can scan a dummy/sample ID via camera and verbally confirm details."
+  },
+  {
+    "id": "scheme-coverage-hospitals",
+    "title": "Hospital Coverage, Cashless Treatment & Benefits",
+    "category": "Benefits",
+    "keywords": ["coverage", "hospital", "cashless", "treatment", "money", "lakh", "benefit", "ಆಸ್ಪತ್ರೆ", "ಚಿಕಿತ್ಸೆ", "ಲಾಭ", "अस्पताल", "इलाज", "लाभ"],
+    "content": "Empaneled government and private hospitals provide cashless hospitalization, diagnostics, surgery, ICU care, and follow-up medicines across 1,650+ medical packages. Pre-existing conditions are covered from day one with no upper age limit."
+  },
+  {
+    "id": "scheme-application-process",
+    "title": "Step-by-Step Voice Enrollment Process",
+    "category": "Process",
+    "keywords": ["process", "apply", "how to", "steps", "time", "approval", "ಅರ್ಜಿ", "ವಿಧಾನ", "ಪ್ರಕ್ರಿಯೆ", "आवेदन", "प्रक्रिया"],
+    "content": "1. State your name, age, village, district, and mobile number in Kannada, Hindi, or English. 2. Hold your ID document up to the camera for instant field extraction and cross-check. 3. Listen carefully to the spoken read-back of all details and confirm consent aloud. 4. Receive a digital Application ID immediately; card verification typically completes within 3-5 working days."
+  },
+  {
+    "id": "scheme-faq-fees",
+    "title": "Application Fee & Support Helpline",
+    "category": "FAQ",
+    "keywords": ["fee", "cost", "free", "charge", "helpline", "ಶುಲ್ಕ", "ಉಚಿತ", "शुल्क", "मुफ्त"],
+    "content": "Voice-assisted registration through VaniSetu is completely free for beneficiaries. No middleman fee is charged. For assistance, citizens can contact the State Health Helpline 104 or the nearest Primary Health Centre (PHC)."
+  }
+]
+
